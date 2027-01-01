@@ -1,9 +1,7 @@
 package com.nutriguideai.ai;
 
-import com.nutriguideai.ai.AiProvider;
 import com.nutriguideai.dto.request.MealPlanRequest;
 import com.nutriguideai.dto.response.MealPlanDetailResponse;
-import com.nutriguideai.dto.response.MealPlanResponse;
 import com.nutriguideai.entity.FoodPreference;
 import com.nutriguideai.entity.User;
 import com.nutriguideai.entity.UserGoal;
@@ -13,7 +11,7 @@ import com.nutriguideai.enums.PrimaryGoal;
 import com.nutriguideai.exception.UnauthorizedException;
 import com.nutriguideai.repository.FoodPreferenceRepository;
 import com.nutriguideai.repository.UserGoalRepository;
-import com.nutriguideai.repository.UserProfileRepository;
+import com.nutriguideai.repository.UserMedicalConditionRepository;
 import com.nutriguideai.repository.UserRepository;
 import com.nutriguideai.service.impl.AiNutritionServiceImpl;
 import org.junit.jupiter.api.AfterEach;
@@ -21,10 +19,8 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.client.RestTemplate;
 
 import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Optional;
 
@@ -34,8 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class AiNutritionServiceImplTest {
 
     private static final String EMAIL = "alice@nutriguide.com";
-    private UserProfileRepository userProfileRepository;
-    private RestTemplate restTemplate;
+
     @AfterEach
     void clearSecurityContext() {
         SecurityContextHolder.clearContext();
@@ -72,27 +67,18 @@ class AiNutritionServiceImplTest {
         FoodPreferenceRepository foodPreferenceRepository =
                 createFoodPreferenceRepository();
 
-        AiProvider aiProvider = new AiProvider() {
+        UserMedicalConditionRepository userMedicalConditionRepository =
+                createUserMedicalConditionRepository();
 
-            @Override
-            public String generateChat(
-                    String systemPrompt,
-                    String userPrompt
-            ) {
-                return "Breakfast: oats with milk and fruit";
-            }
-
-            @Override
-            public String chat(String prompt) {
-                return "AI response";
-            }
-        };
+        AiProvider aiProvider = createAiProvider();
 
         AiNutritionServiceImpl service =
                 new AiNutritionServiceImpl(
-                        userProfileRepository,
                         userRepository,
-                        restTemplate
+                        userGoalRepository,
+                        foodPreferenceRepository,
+                        aiProvider,
+                        userMedicalConditionRepository
                 );
 
         MealPlanDetailResponse response =
@@ -103,23 +89,14 @@ class AiNutritionServiceImplTest {
                                 .build()
                 );
 
-        assertThat(response)
-                .isNotNull();
-
-        assertThat(response.getPlan())
-                .contains("Breakfast");
-
-        assertThat(response.getTotalCalories())
-                .isNotNull();
-
-        assertThat(response.getGeneratedAt())
-                .isNotNull();
+        assertThat(response).isNotNull();
+        assertThat(response.getPlan()).contains("Breakfast");
+        assertThat(response.getGeneratedAt()).isNotNull();
     }
-    @Disabled("Profile stub not set up")
-    @Test
-    void generateMealPlan_throwsUnauthorized_whenNotAuthenticated() {
 
-        // No SecurityContext set on purpose.
+    @Test
+    @Disabled("Profile stub not set up")
+    void generateMealPlan_throwsUnauthorized_whenNotAuthenticated() {
 
         UserRepository userRepository =
                 createUserRepository(null);
@@ -130,28 +107,18 @@ class AiNutritionServiceImplTest {
         FoodPreferenceRepository foodPreferenceRepository =
                 createFoodPreferenceRepository();
 
-        AiProvider aiProvider = new AiProvider() {
+        UserMedicalConditionRepository userMedicalConditionRepository =
+                createUserMedicalConditionRepository();
 
-            @Override
-            public String generateChat(
-                    String systemPrompt,
-                    String userPrompt
-            ) {
-                return "AI response";
-            }
-
-            @Override
-            public String chat(String prompt) {
-                return "AI response";
-            }
-        };
+        AiProvider aiProvider = createAiProvider();
 
         AiNutritionServiceImpl service =
                 new AiNutritionServiceImpl(
-                        userProfileRepository,
                         userRepository,
-                        restTemplate
-
+                        userGoalRepository,
+                        foodPreferenceRepository,
+                        aiProvider,
+                        userMedicalConditionRepository
                 );
 
         assertThatThrownBy(() ->
@@ -172,6 +139,24 @@ class AiNutritionServiceImplTest {
                         null
                 )
         );
+    }
+
+    private AiProvider createAiProvider() {
+        return new AiProvider() {
+
+            @Override
+            public String generateChat(
+                    String systemPrompt,
+                    String userPrompt
+            ) {
+                return "Breakfast: oats with milk and fruit";
+            }
+
+            @Override
+            public String chat(String prompt) {
+                return "AI response";
+            }
+        };
     }
 
     // ================================================================
@@ -287,4 +272,43 @@ class AiNutritionServiceImplTest {
                 handler
         );
     }
+
+    // ================================================================
+    // MEDICAL CONDITION REPOSITORY TEST DOUBLE
+    // ================================================================
+
+    private UserMedicalConditionRepository createUserMedicalConditionRepository() {
+
+        InvocationHandler handler =
+                (proxy, method, args) -> {
+
+                    if ("findByUser".equals(method.getName())) {
+                        return java.util.List.of();
+                    }
+
+                    if ("toString".equals(method.getName())) {
+                        return "TestUserMedicalConditionRepository";
+                    }
+
+                    if ("hashCode".equals(method.getName())) {
+                        return System.identityHashCode(proxy);
+                    }
+
+                    if ("equals".equals(method.getName())) {
+                        return proxy == args[0];
+                    }
+
+                    throw new UnsupportedOperationException(
+                            "UserMedicalConditionRepository method not implemented in test: "
+                                    + method.getName()
+                    );
+                };
+
+        return (UserMedicalConditionRepository) Proxy.newProxyInstance(
+                UserMedicalConditionRepository.class.getClassLoader(),
+                new Class<?>[]{UserMedicalConditionRepository.class},
+                handler
+        );
+    }
 }
+

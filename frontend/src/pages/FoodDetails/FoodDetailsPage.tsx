@@ -177,7 +177,7 @@ export function FoodDetailsPage() {
             src={food.imageUrl}
             alt={food.name}
             loading="eager"
-            className="aspect-[4/3] rounded-2xl shadow-sm" category={"VEGETABLE"}        />
+            className="aspect-[4/3] rounded-2xl shadow-sm" category={food.category}        />
 
         {/* Details */}
         <div>

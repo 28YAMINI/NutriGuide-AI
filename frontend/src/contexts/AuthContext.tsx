@@ -35,12 +35,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = useCallback(async (credentials: LoginRequest) => {
     const data = await authService.login(credentials)
-    if (data.token) {
-      localStorage.setItem('token', data.token)
-    }
-    if (data.refreshToken) {
-      localStorage.setItem('refreshToken', data.refreshToken)
-    }
     setUser(data.user || data)
   }, [setUser])
 

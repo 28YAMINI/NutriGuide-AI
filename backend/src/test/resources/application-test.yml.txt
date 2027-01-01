@@ -1,0 +1,44 @@
+# Test profile: in-memory H2 database, no external MySQL/Redis/RabbitMQ needed.
+spring:
+  datasource:
+    url: jdbc:h2:mem:nutriguide_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+app:
+  mail:
+    enabled: false
+  jwt:
+    secret: ThisIsATestSecretKeyForJwtAuthentication12345678901234567890
+    expiration-ms: 900000
+    refresh-expiration-ms: 604800000
+  verification:
+    expiration-ms: 86400000
+  password-reset:
+    expiration-ms: 1800000
+  base-url: http://localhost:8081
+  frontend-url: http://localhost:5173
+
+ai:
+  gemini:
+    base-url: https://generativelanguage.googleapis.com/v1beta
+    model: gemini-3.5-flash
+    api-key: test-key
+    temperature: 0.4
+    max-output-tokens: 16384

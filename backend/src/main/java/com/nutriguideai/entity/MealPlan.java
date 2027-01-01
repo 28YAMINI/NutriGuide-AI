@@ -40,7 +40,6 @@ public class MealPlan {
     @Column(name = "total_fat_g")
     private Double totalFatG;
 
-
     @Column(name = "plan_text", columnDefinition = "LONGTEXT")
     private String planText;
 
@@ -48,6 +47,27 @@ public class MealPlan {
     @Column(name = "is_generated", nullable = false)
     private Boolean isGenerated = true;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+
+        if (createdAt == null) {
+            createdAt = now;
+        }
+
+        if (updatedAt == null) {
+            updatedAt = now;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

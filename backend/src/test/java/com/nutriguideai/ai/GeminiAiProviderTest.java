@@ -81,4 +81,13 @@ class GeminiAiProviderTest {
         assertThatThrownBy(() -> provider.generateChat("sys", "user"))
                 .isInstanceOf(AiProviderException.class);
     }
+    @Test
+    void generateChat_joinsAllTextParts() {
+        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"))
+                .andRespond(withSuccess("""
+                    {"candidates":[{"content":{"parts":[{"text":"Part one. "},{"text":"Part two."}]}}]}
+                    """, MediaType.APPLICATION_JSON));
+
+        assertThat(provider.generateChat("sys", "user")).isEqualTo("Part one. Part two.");
+    }
 }

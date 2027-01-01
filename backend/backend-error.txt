@@ -1,0 +1,158 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.nutriguide:nutriguide-ai >--------------------
+[INFO] Building NutriGuide AI 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.0:run (default-cli) > test-compile @ nutriguide-ai >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ nutriguide-ai ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ nutriguide-ai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ nutriguide-ai ---
+[INFO] skip non existing resourceDirectory C:\java-workspace\NutriGuide-AI\backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ nutriguide-ai ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 13 source files with javac [debug parameters release 21] to target\test-classes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] 
+[INFO] <<< spring-boot:3.3.0:run (default-cli) < test-compile @ nutriguide-ai <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.0:run (default-cli) @ nutriguide-ai ---
+[INFO] Attaching agents: []
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-09-03T22:21:47.552+05:30  INFO 22712 --- [NutirGuideAI] [           main] c.nutriguideai.NuriGuideAiApplication    : Starting NuriGuideAiApplication using Java 25.0.2 with PID 22712 (C:\java-workspace\NutriGuide-AI\backend\target\classes started by yamin in C:\java-workspace\NutriGuide-AI\backend)
+2026-09-03T22:21:47.554+05:30  INFO 22712 --- [NutirGuideAI] [           main] c.nutriguideai.NuriGuideAiApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-09-03T22:21:48.470+05:30  INFO 22712 --- [NutirGuideAI] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-09-03T22:21:48.471+05:30  INFO 22712 --- [NutirGuideAI] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-03T22:21:48.636+05:30  INFO 22712 --- [NutirGuideAI] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 159 ms. Found 17 JPA repository interfaces.
+2026-09-03T22:21:48.650+05:30  INFO 22712 --- [NutirGuideAI] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-09-03T22:21:48.651+05:30  INFO 22712 --- [NutirGuideAI] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-09-03T22:21:48.664+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.EmailVerificationTokenRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.666+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.FoodDiaryEntryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.666+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.FoodItemRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.667+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.FoodPreferenceRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.667+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.GoalRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.667+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.HealthProfileRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.667+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.HealthVitalsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.667+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.MealPlanRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.667+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.MedicalConditionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.667+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.PasswordResetTokenRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.668+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.ProgressTrackingRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.668+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.RefreshTokenRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.668+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.UserConditionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.668+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.UserGoalRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.669+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.UserMedicalConditionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.669+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.UserProfileRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.669+05:30  INFO 22712 --- [NutirGuideAI] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.nutriguideai.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-09-03T22:21:48.669+05:30  INFO 22712 --- [NutirGuideAI] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 12 ms. Found 0 Redis repository interfaces.
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.apache.tomcat.jni.Library in an unnamed module (file:/C:/Users/yamin/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.24/tomcat-embed-core-10.1.24.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-09-03T22:21:49.155+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-09-03T22:21:49.164+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-03T22:21:49.165+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.24]
+2026-09-03T22:21:49.216+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-09-03T22:21:49.217+05:30  INFO 22712 --- [NutirGuideAI] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1618 ms
+2026-09-03T22:21:49.326+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-09-03T22:21:49.381+05:30  INFO 22712 --- [NutirGuideAI] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.2.Final
+2026-09-03T22:21:49.406+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-09-03T22:21:49.618+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-03T22:21:49.637+05:30  INFO 22712 --- [NutirGuideAI] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-09-03T22:21:49.918+05:30  INFO 22712 --- [NutirGuideAI] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2f0e7fa8
+2026-09-03T22:21:49.920+05:30  INFO 22712 --- [NutirGuideAI] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-09-03T22:21:51.140+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: 
+    alter table food_preferences 
+       modify column allergies TEXT
+Hibernate: 
+    alter table food_preferences 
+       modify column budget_level enum ('HIGH','LOW','MEDIUM') not null
+Hibernate: 
+    alter table food_preferences 
+       modify column diet_type enum ('EGGETARIAN','FLEXITARIAN','NON_VEGETARIAN','VEGAN','VEGETARIAN') not null
+Hibernate: 
+    alter table food_preferences 
+       modify column excluded_foods TEXT
+Hibernate: 
+    alter table foods 
+       modify column category enum ('BEVERAGE','DAIRY','FRUIT','GRAIN','LEGUME','MEAT','NUTS_SEEDS','OIL','OTHER','PROTEIN','SNACK','SPICE','VEGETABLE') not null
+Hibernate: 
+    alter table foods 
+       modify column region enum ('CENTRAL_INDIAN','COMMON','EAST_INDIAN','NORTH_INDIAN','SOUTH_INDIAN','WEST_INDIAN') not null
+Hibernate: 
+    alter table goals 
+       modify column goal_type enum ('HEALTHY_LIFESTYLE','MAINTENANCE','MUSCLE_GAIN','WEIGHT_GAIN','WEIGHT_LOSS') not null
+Hibernate: 
+    alter table health_profiles 
+       modify column activity_level enum ('EXTREMELY_ACTIVE','LIGHTLY_ACTIVE','MODERATELY_ACTIVE','SEDENTARY','VERY_ACTIVE') not null
+Hibernate: 
+    alter table health_profiles 
+       modify column gender enum ('FEMALE','MALE','OTHER') not null
+Hibernate: 
+    alter table meal_plans 
+       modify column plan_text LONGTEXT
+Hibernate: 
+    alter table user_conditions 
+       modify column medical_condition enum ('ANEMIA','DIABETES','FATTY_LIVER','HIGH_CHOLESTEROL','HYPERTENSION','KIDNEY_DISEASE','NONE','PCOD','THYROID') not null
+Hibernate: 
+    alter table user_conditions 
+       modify column severity enum ('MILD','MODERATE','SEVERE')
+Hibernate: 
+    alter table user_goals 
+       modify column activity_level enum ('ACTIVE','LIGHT','MODERATE','SEDENTARY','VERY_ACTIVE') not null
+Hibernate: 
+    alter table user_goals 
+       modify column primary_goal enum ('HEALTHY_LIFESTYLE','MAINTENANCE','MUSCLE_GAIN','WEIGHT_GAIN','WEIGHT_LOSS') not null
+Hibernate: 
+    alter table users 
+       modify column activity_level enum ('ACTIVE','LIGHT','MODERATE','SEDENTARY','VERY_ACTIVE') not null
+Hibernate: 
+    alter table users 
+       modify column gender enum ('FEMALE','MALE','OTHER') not null
+Hibernate: 
+    alter table users 
+       modify column goal enum ('GAIN_WEIGHT','LOSE_WEIGHT','MAINTAIN_WEIGHT') not null
+Hibernate: 
+    alter table users 
+       modify column role enum ('ADMIN','USER') not null
+2026-09-03T22:21:51.539+05:30  INFO 22712 --- [NutirGuideAI] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by io.netty.util.internal.PlatformDependent0$4 (file:/C:/Users/yamin/.m2/repository/io/netty/netty-common/4.1.110.Final/netty-common-4.1.110.Final.jar)
+WARNING: Please consider reporting this to the maintainers of class io.netty.util.internal.PlatformDependent0$4
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+2026-09-03T22:21:52.594+05:30  WARN 22712 --- [NutirGuideAI] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-09-03T22:21:52.621+05:30  INFO 22712 --- [NutirGuideAI] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-09-03T22:21:52.622+05:30  WARN 22712 --- [NutirGuideAI] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used for username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider.
+2026-09-03T22:21:52.808+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@49de1717, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@12c66345, org.springframework.security.web.context.SecurityContextHolderFilter@4d0927df, org.springframework.security.web.header.HeaderWriterFilter@53a65166, org.springframework.web.filter.CorsFilter@24bf95ec, org.springframework.security.web.authentication.logout.LogoutFilter@6cd7d05, com.nutriguideai.security.JwtAuthenticationFilter@557abb68, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@59da32ad, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@60877629, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@13ae0ffd, org.springframework.security.web.session.SessionManagementFilter@756476a3, org.springframework.security.web.access.ExceptionTranslationFilter@22f3b213, org.springframework.security.web.access.intercept.AuthorizationFilter@73f506d7]
+2026-09-03T22:21:53.046+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-09-03T22:21:53.360+05:30  INFO 22712 --- [NutirGuideAI] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-09-03T22:21:53.368+05:30  INFO 22712 --- [NutirGuideAI] [           main] c.nutriguideai.NuriGuideAiApplication    : Started NuriGuideAiApplication in 6.163 seconds (process running for 6.498)
+Hibernate: 
+    select
+        count(*) 
+    from
+        food_items fi1_0
+2026-09-03T22:25:28.972+05:30  INFO 22712 --- [NutirGuideAI] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-03T22:25:28.972+05:30  INFO 22712 --- [NutirGuideAI] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-03T22:25:28.973+05:30  INFO 22712 --- [NutirGuideAI] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms

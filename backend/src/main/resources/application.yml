@@ -1,27 +1,45 @@
 server:
-  port: 8081
+  port: 8090
+
 spring:
   application:
-    name: NutirGuideAI
+    name: NutriGuideAI
 
   datasource:
-    url: jdbc:mysql://localhost:3306/nutriguide_ai
-    username: root
-    password: root
+    # Database is created automatically on first start if it does not exist.
+    # Override with DB_URL / DB_USERNAME / DB_PASSWORD in each environment.
+    url: ${DB_URL:jdbc:mysql://localhost:3306/nutriguide_ai?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
 
   jpa:
-
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      # update = create missing tables/columns on startup and keep existing data.
+      ddl-auto: ${DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:false}
     properties:
       hibernate:
         format_sql: true
 
-
   mail:
-    host: localhost
-    port: 25
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:25}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        auto-startup: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
 
 springdoc:
   swagger-ui:
@@ -42,7 +60,7 @@ app:
     refresh-expiration-ms: 604800000
 
   cors:
-    allowed-origins: http://localhost:5173,http://localhost:5174,http://localhost:5176,http://localhost:3000
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5176,http://localhost:3000}
 
   verification:
     expiration-ms: 86400000
@@ -50,33 +68,18 @@ app:
   password-reset:
     expiration-ms: 1800000
 
-  base-url: http://localhost:8081
-  frontend-url: http://localhost:5173
+  base-url: ${BACKEND_URL:http://localhost:8081}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+
+  rabbitmq:
+    exchange: nutriguide.exchange
+    queue: notification.queue
+    routingkey: notification.routingkey
 
 ai:
   gemini:
     base-url: https://generativelanguage.googleapis.com/v1beta
-    model: gemini-1.5-flash
+    model: ${GEMINI_MODEL:gemini-3.5-flash}
     api-key: ${GCP_API_KEY}
     temperature: 0.4
-    max-output-tokens: 4096
-
-  spring:
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:guest}
-    password: ${RABBITMQ_PASSWORD:guest}
-  data:
-    redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
-      timeout: 2000ms
-
-  app:
-
-    rabbitmq:
-    exchange: nutriguide.exchange
-    queue: notification.queue
-    routingkey: notification.routingkey
+    max-output-tokens: 16384

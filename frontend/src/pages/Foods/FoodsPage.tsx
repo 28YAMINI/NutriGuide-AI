@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { Search, SlidersHorizontal, X, Wheat, CircleDollarSign } from 'lucide-react'
 
 import type { FoodCategory, FoodItem } from '../../types/food'
 import { FoodCard } from '../../components/food/FoodCard'
@@ -26,6 +26,7 @@ export function FoodsPage() {
         useState<FoodCategory | 'ALL'>('ALL')
 
     const [searchQuery, setSearchQuery] = useState('')
+    const [budgetOnly, setBudgetOnly] = useState(false)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -69,38 +70,49 @@ export function FoodsPage() {
                 selectedCategory === 'ALL' ||
                 food.category === selectedCategory
 
+            const budgetNames = ['jowar','bajra','ragi','foxtail millet','little millet','toor dal','moong dal','masoor dal','chana dal','black chana','soy chunks','wheat','rice','oats','peanuts']
+            const matchesBudget = !budgetOnly || budgetNames.includes(food.name.toLowerCase())
+
             const matchesSearch =
                 !query ||
                 food.name.toLowerCase().includes(query) ||
                 food.description.toLowerCase().includes(query)
 
-            return matchesCategory && matchesSearch
+            return matchesCategory && matchesSearch && matchesBudget
         })
-    }, [foods, selectedCategory, searchQuery])
+    }, [foods, selectedCategory, searchQuery, budgetOnly])
 
     const clearFilters = () => {
         setSelectedCategory('ALL')
         setSearchQuery('')
+        setBudgetOnly(false)
     }
 
     const hasFilters =
-        selectedCategory !== 'ALL' || searchQuery.trim().length > 0
+        selectedCategory !== 'ALL' || searchQuery.trim().length > 0 || budgetOnly
 
     return (
         <main className="min-h-screen bg-background">
             {/* Header */}
-            <section className="border-b border-border bg-background">
-                <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <section className="relative overflow-hidden border-b border-border">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55rem_28rem_at_50%_-20%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)]"
+                />
+                <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
                     <div className="max-w-3xl">
-                        <p className="mb-2 text-sm font-medium text-primary">
+                        <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
                             Nutrition Library
                         </p>
 
-                        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                            Explore Foods
+                        <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+                            Explore{' '}
+                            <span className="bg-gradient-to-r from-primary to-emerald-500 bg-clip-text text-transparent">
+                                Foods
+                            </span>
                         </h1>
 
-                        <p className="mt-3 text-muted-foreground">
+                        <p className="mt-3 text-muted-foreground sm:text-base">
                             Discover nutritious foods and explore their calories and
                             nutritional information.
                         </p>
@@ -141,6 +153,13 @@ export function FoodsPage() {
                         </div>
                     </div>
                 </div>
+            </section>
+
+            {/* Budget-first discovery */}
+            <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <button type="button" onClick={() => setBudgetOnly((value) => !value)} className={`w-full rounded-2xl border p-5 text-left transition sm:flex sm:items-center sm:justify-between ${budgetOnly ? 'border-primary bg-primary/5 ring-2 ring-primary/10' : 'border-border bg-card hover:bg-muted/30'}`}>
+                    <span className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><CircleDollarSign className="h-5 w-5" /></span><span><span className="block font-semibold">Show budget-friendly staples</span><span className="mt-1 block text-sm text-muted-foreground">Prioritize millets, jowar, wheat, rice, oats, dal, chana, soy and other practical everyday foods.</span></span></span><span className="mt-3 inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary sm:mt-0">{budgetOnly ? 'Showing budget foods' : 'Explore budget foods'} <Wheat className="h-4 w-4" /></span>
+                </button>
             </section>
 
             {/* Category filters */}

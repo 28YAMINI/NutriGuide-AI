@@ -26,7 +26,7 @@ public class AiConfig {
     private ClientHttpRequestFactory geminiRequestFactory() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(10));
-        factory.setReadTimeout(Duration.ofSeconds(90));
+        factory.setReadTimeout(Duration.ofSeconds(120));
         return factory;
     }
 }

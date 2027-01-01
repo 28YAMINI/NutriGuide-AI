@@ -32,8 +32,15 @@ public class UserMedicalConditionController {
     @PostMapping
     public MedicalConditionResponse addCondition(@Valid @RequestBody MedicalConditionSelectionRequest request,
                                                  Authentication authentication) {
+        System.out.println("========================================");
+        System.out.println("ADD CONDITION CALLED");
+        System.out.println("User: " + authentication.getName());
+        System.out.println("Condition ID: " + request.getConditionId());
+        System.out.println("========================================");
+
         return userMedicalConditionService.addConditionForEmail(authentication.getName(), request.getConditionId());
     }
+
 
     @DeleteMapping("/{conditionId}")
     public ResponseEntity<Void> removeCondition(@PathVariable Long conditionId,

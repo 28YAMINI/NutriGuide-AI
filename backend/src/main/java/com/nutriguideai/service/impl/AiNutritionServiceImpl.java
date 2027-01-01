@@ -1,254 +1,281 @@
 package com.nutriguideai.service.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nutriguideai.ai.AiProvider;
 import com.nutriguideai.dto.request.AiChatRequest;
 import com.nutriguideai.dto.request.MealPlanRequest;
 import com.nutriguideai.dto.response.AiChatResponse;
 import com.nutriguideai.dto.response.MealPlanDetailResponse;
-import com.nutriguideai.model.UserProfile;
-import com.nutriguideai.repository.UserProfileRepository;
+import com.nutriguideai.entity.FoodPreference;
+import com.nutriguideai.entity.User;
+import com.nutriguideai.entity.UserGoal;
+import com.nutriguideai.exception.ResourceNotFoundException;
+import com.nutriguideai.exception.UnauthorizedException;
+import com.nutriguideai.repository.FoodPreferenceRepository;
+import com.nutriguideai.repository.UserMedicalConditionRepository;
+import com.nutriguideai.repository.UserGoalRepository;
 import com.nutriguideai.repository.UserRepository;
 import com.nutriguideai.service.AiNutritionService;
+import com.nutriguideai.service.TargetCalculator;
+import com.nutriguideai.service.TargetCalculator.Targets;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class AiNutritionServiceImpl implements AiNutritionService {
 
-    private final UserProfileRepository userProfileRepository;
     private final UserRepository userRepository;
-    private final RestTemplate restTemplate;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final UserGoalRepository userGoalRepository;
+    private final FoodPreferenceRepository foodPreferenceRepository;
+    private final AiProvider aiProvider;
+    private final UserMedicalConditionRepository userMedicalConditionRepository;
 
-    @Value("${ai.gemini.api-key}")
-    private String geminiApiKey;
-
-    private static final String GEMINI_URL =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
-
-    // ── Chat ──────────────────────────────────────────────────────────
     @Override
     public AiChatResponse chat(AiChatRequest request) {
-        UserProfile profile = getCurrentUserProfile();
-        String systemPrompt = buildChatSystemPrompt(profile);
-        String fullPrompt = systemPrompt + "\n\nUser Question: " + (request != null ? request.getMessage() : "");
+        String prompt = request.getMessage();
 
-        String aiText = callGemini(fullPrompt, 1, 3);
+        String reply = aiProvider.chat(prompt);
 
         return AiChatResponse.builder()
-                .reply(aiText)
-                .model("gemini-1.5-flash")
-                .generatedAt(LocalDateTime.now())
+                .reply(reply)
                 .build();
     }
 
-    // ── Meal Plan ─────────────────────────────────────────────────────
     @Override
     public MealPlanDetailResponse generateMealPlan(MealPlanRequest request) {
-        UserProfile profile = getCurrentUserProfile();
 
-        int meals = (request != null && request.getMealsPerDay() != null) ? request.getMealsPerDay() : 3;
-        int days = (request != null && request.getDays() != null) ? request.getDays() : 1;
-        String focus = (request != null && request.getFocus() != null) ? request.getFocus().name() : "BALANCED";
+        User user = currentUser();
 
-        String prompt = buildMealPlanPrompt(profile, request);
+        UserGoal goal = userGoalRepository
+                .findByUserId(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "UserGoal",
+                        "userId",
+                        user.getId()
+                ));
 
-        log.info("Requesting meal plan from Gemini AI: {} days, {} meals/day, focus={}", days, meals, focus);
-        String aiText = callGemini(prompt, days, meals);
+        FoodPreference preference = foodPreferenceRepository
+                .findByUserId(user.getId())
+                .orElse(null);
 
-        int totalCalories = calculateCalories(meals, focus);
-        int protein = calculateProtein(meals, focus);
-        int carbs = calculateCarbs(meals, focus);
-        int fat = calculateFat(meals, focus);
+        Targets targets = TargetCalculator.calculateTargets(
+                user,
+                goal.getPrimaryGoal(),
+                goal.getActivityLevel()
+        );
+
+        if (targets == null) {
+            throw new IllegalStateException(
+                    "Complete your profile (age, height, weight) before generating a meal plan."
+            );
+        }
+
+        String focus = request.getFocus() == null
+                ? "DAILY"
+                : request.getFocus().name();
+
+        String dietType = preference == null
+                || preference.getDietType() == null
+                ? "Not specified"
+                : preference.getDietType().name();
+
+        String budgetLevel = preference == null
+                || preference.getBudgetLevel() == null
+                ? "Not specified"
+                : preference.getBudgetLevel().name();
+
+        String region = preference == null
+                || preference.getRegion() == null
+                || preference.getRegion().isBlank()
+                ? "Not specified"
+                : preference.getRegion();
+
+        String allergies = preference == null
+                || preference.getAllergies() == null
+                || preference.getAllergies().isBlank()
+                ? "None"
+                : preference.getAllergies();
+
+        String excludedFoods = preference == null
+                || preference.getExcludedFoods() == null
+                || preference.getExcludedFoods().isBlank()
+                ? "None"
+                : preference.getExcludedFoods();
+
+        String medicalConditions = userMedicalConditionRepository
+                .findByUser(user)
+                .stream()
+                .map(link -> link.getMedicalCondition().getName())
+                .filter(name -> name != null && !name.isBlank())
+                .map(String::toUpperCase)
+                .sorted()
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("NONE");
+
+        String systemPrompt = """
+                You are NutriGuide AI, an evidence-informed nutrition assistant.
+
+                Create practical, realistic and budget-aware meal plans using locally
+                available ingredients.
+
+                This is educational guidance, not medical advice.
+
+                Respect the user's dietary restrictions, allergies, excluded foods and medical conditions.
+                Never recommend an ingredient listed as an allergy or excluded food.
+                Treat medical conditions as personalization constraints, not diagnoses.
+                Do not claim that food cures, reverses or replaces medical treatment.
+
+                For diabetes, favor higher-fiber minimally processed carbohydrate choices
+                and sensible portions.
+
+                For hypertension, favor lower-sodium whole-food choices and avoid relying
+                on salty packaged foods.
+
+                For PCOD/PCOS and thyroid-related requests, keep recommendations balanced
+                and evidence-informed without promising hormonal treatment.
+
+                For kidney disease, do not invent protein, potassium, phosphorus or fluid
+                restrictions; recommend clinician guidance when those limits are unknown.
+
+                Provide clear meal names, ingredients, serving sizes and estimated
+                calories and macronutrients.
+
+                Keep the total daily intake as close as practical to the supplied
+                calorie and macro targets.
+                """;
+
+        String userPrompt = String.format("""
+                Create a personalized %s meal plan.
+
+                USER PROFILE
+                Age: %d years
+                Gender: %s
+                Height: %.1f cm
+                Weight: %.1f kg
+                BMI: %.1f
+                Goal: %s
+                Activity level: %s
+                Sleep: %.1f hours/day
+                Water intake: %d ml/day
+
+                DAILY NUTRITION TARGETS
+                Calories: %.0f kcal
+                Protein: %.0f g
+                Carbohydrates: %.0f g
+                Fat: %.0f g
+
+                HEALTH CONDITIONS
+                Medical conditions: %s
+
+                FOOD PREFERENCES
+                Diet type: %s
+                Budget level: %s
+                Region: %s
+                Allergies: %s
+                Excluded foods: %s
+
+                PLAN REQUIREMENTS
+                - Create exactly %d meals per day.
+                - Respect the diet type.
+                - Never use listed allergens.
+                - Never use excluded foods.
+                - Prefer affordable ingredients appropriate for the region.
+                - When budget level is LOW, actively favor inexpensive staples such as
+                  millets, jowar, bajra, wheat, rice, oats, moong dal, masoor dal,
+                  toor dal, chana, chickpeas, peanuts, eggs and seasonal local vegetables
+                  when compatible with the profile.
+                - Prefer pulses/legumes and locally available whole grains over expensive
+                  specialty foods when nutritionally appropriate.
+                - Provide practical serving sizes.
+                - Give estimated calories, protein, carbohydrates and fat for every meal.
+                - Include a daily nutrition summary.
+                - Keep meals simple enough for normal home preparation.
+                - After the very last line of the plan, write exactly: [END OF PLAN]
+                """,
+                focus,
+                user.getAge(),
+                user.getGender(),
+                user.getHeight(),
+                user.getWeight(),
+                targets.bmi(),
+                goal.getPrimaryGoal(),
+                goal.getActivityLevel(),
+                goal.getSleepHours() == null
+                        ? 0.0
+                        : goal.getSleepHours(),
+                goal.getWaterIntakeMl() == null
+                        ? 0
+                        : goal.getWaterIntakeMl(),
+                targets.dailyCalories(),
+                targets.proteinGrams(),
+                targets.carbsGrams(),
+                targets.fatGrams(),
+                medicalConditions,
+                dietType,
+                budgetLevel,
+                region,
+                allergies,
+                excludedFoods,
+                request.getMealsPerDay()
+        );
+
+        String reply = aiProvider.generateChat(
+                systemPrompt,
+                userPrompt
+        );
+
+        log.info(
+                "Meal plan generated for {} with focus {} and {} meals/day",
+                user.getEmail(),
+                focus,
+                request.getMealsPerDay()
+        );
 
         return MealPlanDetailResponse.builder()
+                .plan(reply)
+                .targets(targets)
                 .planDate(LocalDate.now())
-                .totalCalories(totalCalories)
-                .totalProtein(protein)
-                .totalCarbs(carbs)
-                .totalFat(fat)
-                .waterIntake(2500)
-                .plan(aiText)
-                .dietaryTips("Focus: " + focus + " — ensure consistent hydration throughout the day.")
-                .items(List.of())
+                .generatedAt(LocalDateTime.now())
+                .totalCalories(targets.dailyCalories())
+                .totalProtein(targets.proteinGrams())
+                .totalCarbs(targets.carbsGrams())
+                .totalFat(targets.fatGrams())
+                .waterIntake(
+                        goal.getWaterIntakeMl() == null
+                                ? 0
+                                : goal.getWaterIntakeMl()
+                )
+                .items(java.util.List.of())
                 .build();
     }
 
-    // ── Gemini HTTP call ──────────────────────────────────────────────
-    private String callGemini(String promptText, int days, int meals) {
-        if (geminiApiKey == null || geminiApiKey.trim().isEmpty() || geminiApiKey.contains("YOUR_")) {
-            log.warn("Gemini API key is not configured; using dynamic structured generator.");
-            return generateDynamicPlan(days, meals);
+    private User currentUser() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null
+                || authentication.getName() == null) {
+
+            throw new UnauthorizedException(
+                    "User is not authenticated"
+            );
         }
 
-        String url = GEMINI_URL + "?key=" + geminiApiKey.trim();
-
-        try {
-            Map<String, Object> textPart = new HashMap<>();
-            textPart.put("text", promptText);
-
-            Map<String, Object> contentObj = new HashMap<>();
-            contentObj.put("parts", List.of(textPart));
-
-            Map<String, Object> requestBody = new HashMap<>();
-            requestBody.put("contents", List.of(contentObj));
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
-
-            ResponseEntity<String> response = restTemplate.exchange(
-                    url, HttpMethod.POST, entity, String.class);
-
-            if (response.getBody() != null) {
-                JsonNode root = objectMapper.readTree(response.getBody());
-                JsonNode textNode = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
-                if (!textNode.isMissingNode()) {
-                    String generatedText = textNode.asText();
-                    if (generatedText != null && !generatedText.isBlank()) {
-                        log.info("Gemini AI successfully generated {} days / {} meals plan!", days, meals);
-                        return generatedText;
-                    }
-                }
-            }
-        } catch (HttpClientErrorException e) {
-            log.error("Gemini API HTTP Error {}: {}", e.getStatusCode(), e.getResponseBodyAsString());
-        } catch (Exception e) {
-            log.error("Gemini API Call Exception: {}", e.getMessage(), e);
-        }
-
-        return generateDynamicPlan(days, meals);
-    }
-
-    // ── Dynamic generator fallback ────────────────────────────────────
-    private String generateDynamicPlan(int days, int meals) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("### 🥗 Personalized Nutrition Meal Plan (").append(days).append(" Days, ").append(meals).append(" Meals/Day)\n\n");
-
-        String[][] sampleMeals = {
-                {"Breakfast", "Scrambled Eggs with Avocado & Whole Grain Toast", "380 kcal | 24g P | 28g C | 18g F"},
-                {"Morning Snack", "Greek Yogurt with Mixed Berries & Almonds", "220 kcal | 18g P | 16g C | 8g F"},
-                {"Lunch", "Grilled Herb Chicken Breast with Quinoa & Steamed Broccoli", "550 kcal | 45g P | 48g C | 14g F"},
-                {"Afternoon Snack", "Apple Slices with 1 tbsp Natural Peanut Butter", "190 kcal | 4g P | 22g C | 10g F"},
-                {"Dinner", "Pan-Seared Salmon Fillet with Roasted Sweet Potatoes & Asparagus", "580 kcal | 40g P | 42g C | 22g F"},
-                {"Evening Snack", "Cottage Cheese with Chia Seeds or Light Whey Protein Shake", "160 kcal | 22g P | 6g C | 4g F"}
-        };
-
-        for (int d = 1; d <= days; d++) {
-            sb.append("#### 📅 Day ").append(d).append("\n");
-            for (int m = 1; m <= meals; m++) {
-                int index = (m - 1) % sampleMeals.length;
-                String mealType = sampleMeals[index][0];
-                String dish = sampleMeals[index][1];
-                String macros = sampleMeals[index][2];
-
-                sb.append("- **Meal ").append(m).append(" (").append(mealType).append("):** ")
-                        .append(dish).append(" — _").append(macros).append("_\n");
-            }
-            sb.append("\n");
-        }
-        return sb.toString();
-    }
-
-    // ── Prompt builders ───────────────────────────────────────────────
-    private String buildChatSystemPrompt(UserProfile profile) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("You are NutriGuide AI, a certified clinical nutritionist assistant. ");
-        sb.append("Provide evidence-based nutrition advice. ");
-        if (profile != null) {
-            if (profile.getGender() != null) sb.append("Client gender: ").append(profile.getGender()).append(", ");
-            sb.append("age: ").append(profile.getAge()).append(", ");
-            sb.append("height: ").append(profile.getHeightCm()).append("cm, ");
-            sb.append("weight: ").append(profile.getWeightKg()).append("kg. ");
-        }
-        return sb.toString();
-    }
-
-    private String buildMealPlanPrompt(UserProfile profile, MealPlanRequest request) {
-        int meals = (request != null && request.getMealsPerDay() != null) ? request.getMealsPerDay() : 3;
-        int days = (request != null && request.getDays() != null) ? request.getDays() : 1;
-        String focus = (request != null && request.getFocus() != null) ? request.getFocus().name() : "BALANCED";
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("You are an expert clinical dietitian.\n");
-        sb.append("TASK: Create a comprehensive ").append(days).append("-day meal plan with EXACTLY ")
-                .append(meals).append(" distinct meals for each day.\n");
-        sb.append("Dietary Goal / Focus: ").append(focus).append("\n\n");
-
-        if (profile != null) {
-            sb.append("User Biometrics:\n");
-            sb.append("- Age: ").append(profile.getAge()).append("\n");
-            sb.append("- Height: ").append(profile.getHeightCm()).append(" cm\n");
-            sb.append("- Weight: ").append(profile.getWeightKg()).append(" kg\n");
-            if (profile.getGender() != null) {
-                sb.append("- Gender: ").append(profile.getGender()).append("\n");
-            }
-        }
-
-        sb.append("\nFORMAT REQUIREMENTS:\n");
-        sb.append("1. Structure each day with a clear heading: '### 📅 Day 1', '### 📅 Day 2', up to '### 📅 Day ").append(days).append("'.\n");
-        sb.append("2. Under every day, list exactly ").append(meals).append(" meals: '#### Meal 1 (Breakfast)', '#### Meal 2', ..., up to '#### Meal ").append(meals).append("'.\n");
-        sb.append("3. For every meal include food ingredients, portion size, and estimated calories/protein.\n");
-        sb.append("4. Strictly adhere to the ").append(focus).append(" dietary strategy.\n");
-        sb.append("5. Complete all ").append(days).append(" days without truncating.");
-
-        return sb.toString();
-    }
-
-    private int calculateCalories(int meals, String focus) {
-        int basePerMeal = 450;
-        if ("HIGH_PROTEIN".equalsIgnoreCase(focus)) basePerMeal = 480;
-        if ("LOW_CARB".equalsIgnoreCase(focus)) basePerMeal = 400;
-        return basePerMeal * meals;
-    }
-
-    private int calculateProtein(int meals, String focus) {
-        int proteinPerMeal = "HIGH_PROTEIN".equalsIgnoreCase(focus) ? 35 : 25;
-        return proteinPerMeal * meals;
-    }
-
-    private int calculateCarbs(int meals, String focus) {
-        int carbsPerMeal = "LOW_CARB".equalsIgnoreCase(focus) ? 20 : 45;
-        return carbsPerMeal * meals;
-    }
-
-    private int calculateFat(int meals, String focus) {
-        int fatPerMeal = "LOW_CARB".equalsIgnoreCase(focus) ? 22 : 12;
-        return fatPerMeal * meals;
-    }
-
-    // ── User lookup ───────────────────────────────────────────────────
-    private UserProfile getCurrentUserProfile() {
-        try {
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            if (auth == null || !auth.isAuthenticated()) {
-                return null;
-            }
-
-            String email = auth.getName();
-            return userRepository.findByEmail(email)
-                    .flatMap(user -> userProfileRepository.findByUserId(user.getId()))
-                    .orElse(null);
-        } catch (Exception e) {
-            log.warn("Could not retrieve user profile: {}", e.getMessage());
-            return null;
-        }
+        return userRepository
+                .findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User",
+                        "email",
+                        authentication.getName()
+                ));
     }
 }
+

@@ -1,89 +1,146 @@
-// File: src/services/api.ts
 
-import axios, {AxiosError, type InternalAxiosRequestConfig,} from 'axios';
-
-export const AUTH_UNAUTHORIZED_EVENT = 'auth:unauthorized';
-
-const BASE_URL = '/api';
+import axios from 'axios'
+import { getToken } from '../utils/token'
 
 /**
- * Robust token finder from all standard frontend storage locations
+ * Custom event dispatched when an authenticated request receives
+ * a final 401 response.
  */
-export function getStoredToken(): string | null {
-    if (typeof window === 'undefined') return null;
+export const AUTH_UNAUTHORIZED_EVENT =
+    'nutriguide:unauthorized'
 
-    // 1. Check direct standard keys
-    const keys = ['token', 'accessToken', 'jwt', 'auth_token', 'access_token'];
-    for (const k of keys) {
-        const val = localStorage.getItem(k) || sessionStorage.getItem(k);
-        if (val) return val;
-    }
-
-    // 2. Check JSON state objects
-    try {
-        const rawAuth = localStorage.getItem('auth') || localStorage.getItem('user_session') || localStorage.getItem('user');
-        if (rawAuth) {
-            const parsed = JSON.parse(rawAuth);
-            return parsed.token || parsed.accessToken || parsed.jwt || parsed?.user?.token || null;
-        }
-    } catch {
-        // ignore parse error
-    }
-
-    return null;
-}
-
-export const rawApi = axios.create({
-    baseURL: BASE_URL,
+/**
+ * Axios instance configured for the NutriGuide AI backend.
+ *
+ * - Base URL: /api
+ * - Request interceptor: attaches JWT from token.ts
+ * - Response interceptor: handles authentication and server errors
+ */
+const api = axios.create({
+    baseURL: '/api',
     headers: {
         'Content-Type': 'application/json',
     },
-});
+})
 
-export const api = axios.create({
-    baseURL: BASE_URL,
-    headers: {
-        'Content-Type': 'application/json',
-    },
-});
+// ─── Request Interceptor ─────────────────────────────────────────────────────
 
-// Request Interceptor: Attach Bearer token to EVERY request
 api.interceptors.request.use(
-    (config: InternalAxiosRequestConfig) => {
-        const rawToken = getStoredToken();
-        if (rawToken) {
-            // Clean token string in case it already contains quotes or "Bearer "
-            const cleanToken = rawToken.replace(/^Bearer\s+/i, '').replace(/^"|"$/g, '');
-            config.headers = config.headers || {};
-            config.headers.Authorization = `Bearer ${cleanToken}`;
-        } else {
-            console.warn(`[API] Making request to ${config.url} with NO token present in localStorage!`);
-        }
-        return config;
-    },
-    (error) => Promise.reject(error)
-);
+    (config) => {
+        const token = getToken()
 
-// Response Interceptor: Only trigger global logout on specific auth check endpoints, not standard actions
+        console.log(
+            '[API] Request:',
+            config.method?.toUpperCase(),
+            config.url,
+            'Token exists:',
+            !!token,
+        )
+
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`
+        }
+
+        return config
+    },
+    (error) => Promise.reject(error),
+)
+
+// ─── Response Interceptor ────────────────────────────────────────────────────
+
 api.interceptors.response.use(
     (response) => response,
-    async (error: AxiosError) => {
-        const url = error.config?.url || '';
+    (error) => {
+        const { response, config } = error
 
-        if (error.response?.status === 401) {
-            console.error(`[API] 401 Unauthorized received on ${url}`);
+        if (!response) {
+            console.error(
+                '[API] Network error — no response received',
+            )
 
-            // Only broadcast global unauthorized logout if it's the current user profile check (/users/me or /auth/me)
-            // This prevents minor 401s on other endpoints from abruptly kicking the user out to /login
-            if (url.includes('/users/me') || url.includes('/auth/me')) {
-                if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent(AUTH_UNAUTHORIZED_EVENT));
-                }
+            return Promise.reject(error)
+        }
+
+        const { status } = response
+
+        switch (status) {
+            case 401: {
+                console.warn(
+                    '[API] 401 Unauthorized:',
+                    config?.method?.toUpperCase(),
+                    config?.url,
+                )
+
+                /*
+                 * IMPORTANT:
+                 *
+                 * Do not immediately clear the user's tokens
+                 * and redirect to /login here.
+                 *
+                 * A 401 can come from an individual endpoint
+                 * that has an authentication/authorization issue.
+                 *
+                 * Clearing the entire authentication state here
+                 * makes it impossible for the calling service to
+                 * handle the error gracefully.
+                 *
+                 * The error is still rejected so the calling
+                 * service/page can handle it.
+                 */
+                window.dispatchEvent(
+                    new CustomEvent(
+                        AUTH_UNAUTHORIZED_EVENT,
+                        {
+                            detail: {
+                                url: config?.url,
+                                method:
+                                    config?.method,
+                            },
+                        },
+                    ),
+                )
+
+                break
+            }
+
+            case 403: {
+                console.warn(
+                    '[API] 403 Forbidden — insufficient permissions',
+                )
+
+                break
+            }
+
+            case 500: {
+                console.error(
+                    '[API] 500 Internal Server Error',
+                )
+
+                break
+            }
+
+            default: {
+                break
             }
         }
 
-        return Promise.reject(error);
-    }
-);
+        return Promise.reject(error)
+    },
+)
 
-export default api;
+/**
+ * Bare axios instance without the authentication interceptor.
+ *
+ * Used for refresh and logout operations.
+ */
+const rawApi = axios.create({
+    baseURL: '/api',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+})
+
+export { rawApi }
+
+export default api
+
